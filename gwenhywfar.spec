@@ -170,6 +170,7 @@ ln -snf %{_sysconfdir}/pki/tls/certs/ca-bundle.crt %{buildroot}%{_datadir}/%{nam
 %{_bindir}/typemaker2
 %{_bindir}/xmlmerge
 %{_datadir}/%{name}
+%{_datadir}/gwenbuild
 
 %files -n %{libplugins}
 %dir %{_libdir}/%{name}
