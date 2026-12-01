@@ -2,6 +2,7 @@
 %define libname	%mklibname %{name} %{major}
 
 %define _disable_lto 1
+%define _disable_rebuild_configure 1
 
 %define guimajor %{major}
 %define libplugins %mklibname %{name}-plugins %{guimajor}
@@ -12,13 +13,15 @@
 
 Summary:	A multi-platform helper library for other libraries
 Name:		gwenhywfar
-Version:	5.6.0
-Release:	3
+Version:	5.14.4
+Release:	1
 Group:		System/Libraries
 License:	LGPLv2+
 Url:		https://www.aqbanking.de/
-Source0:	https://www.aquamaniac.de/rdm/attachments/download/364/gwenhywfar-%{version}.tar.gz
-Patch0:		gwenhywfar-5.6.0-linkage.patch
+Source0:	https://github.com/aqbanking/gwenhywfar/archive/%{version}/gwenhywfar-%{version}.tar.gz
+# Probe only the Qt modules the GUI uses. The upstream .pro pulls in
+# every module, including the static uitools library, and the link test fails.
+Patch0:		gwenhywfar-5.14.4-qt-modules.patch
 BuildRequires:	autoconf
 BuildRequires:	automake
 BuildRequires:	libtool-base
@@ -42,6 +45,7 @@ BuildRequires:	cmake(Qt5Xml)
 BuildRequires:	pkgconfig(gnutls)
 BuildRequires:	pkgconfig(gtk+-3.0)
 BuildRequires:	pkgconfig(libgcrypt)
+BuildRequires:	pkgconfig(gpg-error)
 BuildRequires:	pkgconfig(ncurses)
 BuildRequires:	pkgconfig(openssl)
 BuildRequires:	pkgconfig(zlib)
@@ -129,9 +133,8 @@ This package contains gwenhywfar-config and header files for writing and
 compiling programs using Gwenhywfar.
 
 %prep
-%setup -q
-%autopatch -p1
-
+%autosetup -p1
+touch i18nsources ChangeLog
 autoreconf -fiv
 
 
@@ -145,12 +148,7 @@ export CXX="%__cxx -std=gnu++11"
 export PATH=%_qt5_bindir:$PATH
 
 %configure \
-	--with-guis="qt5 gtk3" \
-	--enable-ssl \
-	--with-openssl-libs=%{_libdir} \
-	--with-qt5-qmake=%_qt5_bindir/qmake \
-	--with-qt5-moc=%_qt5_bindir/moc \
-	--with-qt5-uic=%_qt5_bindir/uic || (cat config.log && exit 1)
+	--with-guis="qt5 gtk3" || (cat config.log && exit 1)
 
 %make QT_LIBS='-lQt5Core -lQt5Gui -lQt5Widgets'
 
@@ -165,6 +163,7 @@ ln -snf %{_sysconfdir}/pki/tls/certs/ca-bundle.crt %{buildroot}%{_datadir}/%{nam
 %files tools
 %doc AUTHORS README
 %{_bindir}/gct-tool
+%{_bindir}/gwbuild
 %{_bindir}/gsa
 %{_bindir}/mklistdoc
 %{_bindir}/typemaker
