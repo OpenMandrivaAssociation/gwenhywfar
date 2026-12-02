@@ -10,6 +10,10 @@
 %define libqt5gui %mklibname gwengui-qt5_ %{guimajor}
 %define cpplibname %mklibname gwengui-cpp %{guimajor}
 %define devname %mklibname -d %{name}
+# gwenhywfar-config.cmake calls find_package on optional GUI components.
+# Qt4 and Qt6 are not built. The cmake dependency generator still
+# turns those calls into Requires.
+%global __requires_exclude ^cmake\\(gwengui-qt[46]\\)
 
 Summary:	A multi-platform helper library for other libraries
 Name:		gwenhywfar
